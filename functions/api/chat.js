@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
     const sourceIndexByChunk = new Map();
     for (let i = 0; i < chunks.length; i++) {
       const web = chunks[i]?.web;
-      if (!web?.uri || !/^https?:\\/\\//i.test(web.uri)) continue;
+      if (!web?.uri || !(web.uri.startsWith("https://") || web.uri.startsWith("http://"))) continue;
       const source = { title: String(web.title || web.domain || "Web source").slice(0, 180), url: web.uri };
       const existing = sources.findIndex(item => item.url === source.url);
       const sourceIndex = existing >= 0 ? existing : sources.push(source) - 1;
