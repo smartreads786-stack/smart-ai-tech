@@ -34,7 +34,7 @@ if(chatForm){
    const wrap=document.createElement('div');wrap.className='chat-sources';
    const heading=document.createElement('strong');heading.textContent='Sources';wrap.appendChild(heading);
    const list=document.createElement('ol');
-   data.sources.forEach(source=>{if(!source.url||!/^https?:\\/\\//i.test(source.url))return;const li=document.createElement('li');const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.title||'Web source';li.appendChild(link);list.appendChild(li);});
+   data.sources.forEach(source=>{if(!source.url||!(source.url.startsWith("https://")||source.url.startsWith("http://")))return;const li=document.createElement('li');const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.title||'Web source';li.appendChild(link);list.appendChild(li);});
    if(list.children.length){wrap.appendChild(list);bubble.appendChild(wrap);}
   }
   if(typeof data.searchSuggestionsHtml==='string'&&data.searchSuggestionsHtml.trim()){
