@@ -21,3 +21,7 @@ This is a static front-end site. It does not yet have a live news feed, article 
 
 ## Backup
 Git history preserves earlier source revisions. For an independent offline backup, download the repository ZIP from GitHub and keep it outside the hosting account.
+
+
+## Cloudflare Pages
+This repository is connected to the `smart-ai-tech` Cloudflare Pages project. Production deployments are built from the `main` branch. The AI chat endpoint is implemented as a Pages Function at `functions/api/chat.js`; configure the `GEMINI_API_KEY` secret in the Cloudflare Pages production environment before expecting AI replies.
