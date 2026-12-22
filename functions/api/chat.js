@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }) {
   if (!contents.length || contents.at(-1).role !== "user") return json({ error: "Please enter a question." }, 400);
   const payload = { system_instruction: { parts: [{ text: "You are SMART AI, a friendly and accurate technology assistant on SMART AI TECH. Help with smartphones, Android, apps, AI tools, gadgets and general technology. Explain simply. Reply in the language the visitor uses, including Urdu or Roman Urdu. If unsure, say so. Never request passwords, OTPs or private credentials." }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 700 } };
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
     if (!response.ok) {
       const providerError = await response.text();
       console.error("Gemini API error", response.status, providerError.slice(0, 700));
