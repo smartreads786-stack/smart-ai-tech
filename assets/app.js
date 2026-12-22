@@ -29,11 +29,23 @@ if(chatForm){
  const chatNote=document.getElementById('chatNote');
  const history=[];
  const addBubble=(message,who)=>{const el=document.createElement('div');el.className='chat-bubble '+(who==='user'?'user-bubble':'assistant-bubble');el.textContent=message;chatMessages.appendChild(el);chatMessages.scrollTop=chatMessages.scrollHeight;return el;};
+ const addGrounding=(bubble,data)=>{
+  if(Array.isArray(data.sources)&&data.sources.length){
+   const wrap=document.createElement('div');wrap.className='chat-sources';
+   const heading=document.createElement('strong');heading.textContent='Sources';wrap.appendChild(heading);
+   const list=document.createElement('ol');
+   data.sources.forEach(source=>{if(!source.url||!/^https?:\\/\\//i.test(source.url))return;const li=document.createElement('li');const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.title||'Web source';li.appendChild(link);list.appendChild(li);});
+   if(list.children.length){wrap.appendChild(list);bubble.appendChild(wrap);}
+  }
+  if(typeof data.searchSuggestionsHtml==='string'&&data.searchSuggestionsHtml.trim()){
+   const frame=document.createElement('iframe');frame.className='google-search-suggestions';frame.title='Google Search suggestions';frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');frame.referrerPolicy='no-referrer';frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0">'+data.searchSuggestionsHtml+'</body></html>';bubble.appendChild(frame);
+  }
+ };
  chatForm.addEventListener('submit',async event=>{
   event.preventDefault();const message=chatInput.value.trim();if(!message)return;
   addBubble(message,'user');history.push({role:'user',content:message});chatInput.value='';chatSend.disabled=true;chatNote.textContent='SMART AI is thinking…';
   const pending=addBubble('Thinking…','assistant');
-  try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service is not ready yet.');pending.textContent=data.reply||'I could not prepare an answer. Please try again.';history.push({role:'assistant',content:pending.textContent});}
+  try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service is not ready yet.');pending.textContent=data.reply||'I could not prepare an answer. Please try again.';addGrounding(pending,data);history.push({role:'assistant',content:pending.textContent});}
   catch(error){pending.textContent=error.message.includes('Failed to fetch')?'I can’t connect to the AI service right now. Please try again later.':error.message;history.pop();}
   finally{chatSend.disabled=false;chatNote.textContent='Please don’t share passwords or private information.';chatInput.focus();chatMessages.scrollTop=chatMessages.scrollHeight;}
  });
