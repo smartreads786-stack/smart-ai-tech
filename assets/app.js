@@ -19,3 +19,22 @@ if(siteSearch){
   siteSearch.addEventListener('input',runSearch);
   clearSearch.addEventListener('click',()=>{siteSearch.value='';runSearch();siteSearch.focus();});
 }
+
+// SMART AI chat. The API key stays on the server, never in browser code.
+const chatForm=document.getElementById('chatForm');
+if(chatForm){
+ const chatInput=document.getElementById('chatInput');
+ const chatMessages=document.getElementById('chatMessages');
+ const chatSend=document.getElementById('chatSend');
+ const chatNote=document.getElementById('chatNote');
+ const history=[];
+ const addBubble=(message,who)=>{const el=document.createElement('div');el.className='chat-bubble '+(who==='user'?'user-bubble':'assistant-bubble');el.textContent=message;chatMessages.appendChild(el);chatMessages.scrollTop=chatMessages.scrollHeight;return el;};
+ chatForm.addEventListener('submit',async event=>{
+  event.preventDefault();const message=chatInput.value.trim();if(!message)return;
+  addBubble(message,'user');history.push({role:'user',content:message});chatInput.value='';chatSend.disabled=true;chatNote.textContent='SMART AI is thinking…';
+  const pending=addBubble('Thinking…','assistant');
+  try{const response=await fetch('api/chat.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service is not ready yet.');pending.textContent=data.reply||'I could not prepare an answer. Please try again.';history.push({role:'assistant',content:pending.textContent});}
+  catch(error){pending.textContent=error.message.includes('Failed to fetch')?'I can’t connect to the AI service right now. Please try again later.':error.message;history.pop();}
+  finally{chatSend.disabled=false;chatNote.textContent='Please don’t share passwords or private information.';chatInput.focus();chatMessages.scrollTop=chatMessages.scrollHeight;}
+ });
+}
