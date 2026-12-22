@@ -10,9 +10,16 @@ export async function onRequestPost({ request, env }) {
   const payload = { system_instruction: { parts: [{ text: "You are SMART AI, a friendly and accurate technology assistant on SMART AI TECH. Help with smartphones, Android, apps, AI tools, gadgets and general technology. Explain simply. Reply in the language the visitor uses, including Urdu or Roman Urdu. If unsure, say so. Never request passwords, OTPs or private credentials." }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 700 } };
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
-    if (!response.ok) return json({ error: "The AI service could not answer right now. Please try again." }, 502);
+    if (!response.ok) {
+      const providerError = await response.text();
+      console.error("Gemini API error", response.status, providerError.slice(0, 700));
+      return json({ error: "The AI service could not answer right now. Please try again." }, 502);
+    }
     const data = await response.json(); const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!reply) return json({ error: "The AI service returned an empty answer. Please try again." }, 502);
     return json({ reply });
-  } catch { return json({ error: "The AI service could not answer right now. Please try again." }, 502); }
+  } catch (error) {
+    console.error("Gemini request failed", error?.name || "UnknownError", String(error?.message || "").slice(0, 300));
+    return json({ error: "The AI service could not answer right now. Please try again." }, 502);
+  }
 }
