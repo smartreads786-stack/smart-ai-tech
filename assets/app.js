@@ -45,7 +45,7 @@ if(chatForm){
   event.preventDefault();const message=chatInput.value.trim();if(!message)return;
   addBubble(message,'user');history.push({role:'user',content:message});chatInput.value='';chatSend.disabled=true;chatNote.textContent='SMART AI is thinking…';
   const pending=addBubble('Thinking…','assistant');
-  try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service is not ready yet.');pending.textContent=data.reply||'I could not prepare an answer. Please try again.';addGrounding(pending,data);history.push({role:'assistant',content:pending.textContent});}
+  try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});const data=await response.json();if(!response.ok)throw new Error((data.error||'AI service is not ready yet.')+(data.providerStatus?' (HTTP '+data.providerStatus+')':'')+(data.detail?' — '+data.detail:''));pending.textContent=data.reply||'I could not prepare an answer. Please try again.';addGrounding(pending,data);history.push({role:'assistant',content:pending.textContent});}
   catch(error){pending.textContent=error.message.includes('Failed to fetch')?'I can’t connect to the AI service right now. Please try again later.':error.message;history.pop();}
   finally{chatSend.disabled=false;chatNote.textContent='Please don’t share passwords or private information.';chatInput.focus();chatMessages.scrollTop=chatMessages.scrollHeight;}
  });
