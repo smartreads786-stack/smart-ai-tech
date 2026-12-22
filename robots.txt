@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://samrt.lovestoblog.com/sitemap.xml
+Sitemap: https://smart-ai-tech.pages.dev/sitemap.xml
