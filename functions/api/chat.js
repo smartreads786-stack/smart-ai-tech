@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
   const contents = [];
   for (const item of messages) { const role = item?.role === "assistant" ? "model" : "user"; const content = String(item?.content ?? "").trim(); if (content && content.length <= 4800) contents.push({ role, parts: [{ text: content }] }); }
   if (!contents.length || contents.at(-1).role !== "user") return json({ error: "Please enter a question." }, 400);
-  const payload = { tools: [{ google_search: {} }], system_instruction: { parts: [{ text: "You are SMART AI, a friendly and accurate technology assistant on SMART AI TECH. Help with smartphones, Android, apps, AI tools, gadgets and general technology. Explain simply. Reply in the language the visitor uses, including Urdu or Roman Urdu. If unsure, say so. Never request passwords, OTPs or private credentials." }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 700 } };
+  const payload = { system_instruction: { parts: [{ text: "You are SMART AI, a friendly and accurate technology assistant on SMART AI TECH. Help with smartphones, Android, apps, AI tools, gadgets and general technology. Explain simply. Reply in the language the visitor uses, including Urdu or Roman Urdu. If unsure, say so. Never request passwords, OTPs or private credentials." }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 700 } };
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
     if (!response.ok) {
