@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://samrt.lovestoblog.com/sitemap.xml
