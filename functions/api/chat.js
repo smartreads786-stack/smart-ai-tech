@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
     if (!response.ok) {
       const providerError = await response.text();
       console.error("Gemini API error", response.status, providerError.slice(0, 700));
-      return json({ error: "The AI service could not answer right now. Please try again." }, 502);
+      return json({ error: "The AI service could not answer right now. Please try again.", detail: providerError.slice(0, 500), providerStatus: response.status }, 502);
     }
     const data = await response.json();
     const candidate = data?.candidates?.[0];
