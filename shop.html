@@ -95,6 +95,12 @@
     .store-search label{display:block;color:#ffe21b;font:700 17px 'Space Grotesk';margin-bottom:9px}
     .store-search input{width:100%;max-width:560px;padding:12px 15px;border:1px solid #7891ad;border-radius:24px;background:#f8fbff;color:#10213a;font:13px Arial}
     .store-search small{display:block;color:#b8c9dc;font-size:9px;margin-top:7px}
+    .search-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .search-controls input{flex:1;min-width:180px}
+    .search-controls select{padding:11px 13px;border:1px solid #7891ad;border-radius:24px;background:#f8fbff;color:#10213a;font:12px Arial}
+    .result-count{color:#c9d8e8;font-size:10px;margin-top:10px}
+    .category-chip:focus-visible,.product-actions a:focus-visible,.store-search input:focus-visible,.store-search select:focus-visible{outline:3px solid #ffe21b;outline-offset:3px}
+    @media(max-width:520px){.search-controls{align-items:stretch;flex-direction:column}.search-controls select{width:100%}}
     .product-category-section{padding:22px 0 27px;border-bottom:1px solid #294969}
     .product-category-section:last-of-type{border-bottom:0}
     .product-category-section .section-title{margin-bottom:13px}
@@ -201,7 +207,7 @@
     <div class="section-title"><div><h2>Why Choose SMART AI TECH?</h2><p>Clear, practical digital resources for curious minds</p></div></div>
     <div class="why-grid">
       <div class="why-item"><span class="why-icon">✓</span><div><strong>Useful Content</strong><small>Practical resources with clear explanations</small></div></div>
-      <div class="why-item"><span class="why-icon">ϟ</span><div><strong>Digital Access</strong><small>Digital delivery after store launch</small></div></div>
+      <div class="why-item"><span class="why-icon">ϟ</span><div><strong>Digital Access</strong><small>Files sent after order and payment verification</small></div></div>
       <div class="why-item"><span class="why-icon">♧</span><div><strong>Helpful Support</strong><small>Contact us if you need assistance</small></div></div>
       <div class="why-item"><span class="why-icon">♡</span><div><strong>Made for Learning</strong><small>Resources to help you build useful skills</small></div></div>
     </div>
@@ -268,7 +274,7 @@
   ];
   const searchWrap = document.createElement('div');
   searchWrap.className = 'store-search';
-  searchWrap.innerHTML = '<label for="storeSearch">Find what you need</label><input id="storeSearch" type="search" placeholder="Search eBooks, planners, kids, wedding, business…"><small>Search by product name or topic.</small>';
+  searchWrap.innerHTML = '<label for="storeSearch">Find what you need</label><div class="search-controls"><input id="storeSearch" type="search" placeholder="Search eBooks, planners, kids, wedding, business…" aria-label="Search digital products"><select id="sortProducts" aria-label="Sort products"><option value="featured">Sort: Featured</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="az">Name: A to Z</option></select></div><small>Search by product name or topic, then sort the matching products.</small><div class="result-count" id="resultCount" aria-live="polite"></div>';
   featured.querySelector('.section-title').after(searchWrap);
   const sections = {};
   groups.forEach(group => {
@@ -285,6 +291,8 @@
     sections[group.key].querySelector('.product-grid').append(card);
   });
   const searchBox = document.getElementById('storeSearch');
+  const sortBox = document.getElementById('sortProducts');
+  const resultCount = document.getElementById('resultCount');
   let activeFilter = 'all';
   function applyFilter() {
     const term = searchBox.value.trim().toLowerCase();
@@ -302,6 +310,16 @@
       section.style.display = [...section.querySelectorAll('.product-card')].some(card => card.style.display !== 'none') ? '' : 'none';
     });
     empty.style.display = shown ? 'none' : 'block';
+    resultCount.textContent = shown + (shown === 1 ? ' product found' : ' products found');
+    Object.values(sections).forEach(section => {
+      const grid = section.querySelector('.product-grid');
+      const visibleCards = [...grid.querySelectorAll('.product-card')].filter(card => card.style.display !== 'none');
+      const priceOf = card => Number((card.querySelector('.product-price')?.textContent || '').replace(/[^0-9.]/g, '')) || 0;
+      if (sortBox.value === 'low') visibleCards.sort((a,b) => priceOf(a)-priceOf(b));
+      if (sortBox.value === 'high') visibleCards.sort((a,b) => priceOf(b)-priceOf(a));
+      if (sortBox.value === 'az') visibleCards.sort((a,b) => a.querySelector('.product-name').textContent.localeCompare(b.querySelector('.product-name').textContent));
+      if (sortBox.value !== 'featured') visibleCards.forEach(card => grid.append(card));
+    });
   }
   cards.forEach(card => {
     const actions = card.querySelector('.product-actions');
@@ -315,6 +333,7 @@
     actions.append(link);
   });
   searchBox.addEventListener('input', applyFilter);
+  sortBox.addEventListener('change', applyFilter);
   chips.forEach(chip => chip.addEventListener('click', () => {
     activeFilter = chip.dataset.filter;
     chips.forEach(item => item.classList.toggle('selected', item === chip));
