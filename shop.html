@@ -90,6 +90,17 @@
     .how-card strong{display:block;font-size:10px}.how-card small{display:block;color:#6b7890;font-size:9px;margin-top:4px}
     .shop-footer{background:#041126;color:#9aadc5;padding:25px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;font-size:10px}
     .shop-footer a{color:#d7e8f7}
+
+    .store-search{background:#0b2340;border:1px solid #294969;border-radius:12px;padding:16px;margin:0 0 22px}
+    .store-search label{display:block;color:#ffe21b;font:700 17px 'Space Grotesk';margin-bottom:9px}
+    .store-search input{width:100%;max-width:560px;padding:12px 15px;border:1px solid #7891ad;border-radius:24px;background:#f8fbff;color:#10213a;font:13px Arial}
+    .store-search small{display:block;color:#b8c9dc;font-size:9px;margin-top:7px}
+    .product-category-section{padding:22px 0 27px;border-bottom:1px solid #294969}
+    .product-category-section:last-of-type{border-bottom:0}
+    .product-category-section .section-title{margin-bottom:13px}
+    .product-category-section .section-title h2{color:#fff}
+    .product-category-section .section-title p{color:#a8bad0}
+
     .empty-state{display:none;color:#c3d2e3;font-size:13px;padding:18px 0}
     .notice{font-size:10px;color:#9eb4cc;text-align:center;padding:15px 6%;background:#061a32;border-top:1px solid #1a3856}
     @media(max-width:760px){
@@ -231,37 +242,75 @@
 <footer class="shop-footer"><a class="brand" href="./"><span class="brand-mark">S<span>A</span></span><span>SMART <b>AI TECH</b><small>LEARN • GROW • EARN</small></span></a><span>© 2026 SMART DIGITAL STORE · BY SMART AI TECH</span><span><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="faq-refunds.html">FAQ / Refunds</a> · <a href="#reviews">Reviews</a></span></footer>
 <script src="assets/app.js"></script>
 <script>
-  const cards=[...document.querySelectorAll('.product-card')];
-  const chips=[...document.querySelectorAll('.category-chip')];
-  const empty=document.getElementById('emptyState');
-  let activeFilter='all';
-  function applyFilter(){
-    let shown=0;
-    cards.forEach(card=>{
-    const disabledBuy=card.querySelector('button.buy-btn[disabled]');
-    const productName=card.querySelector('.product-name')?.textContent?.trim()||'Digital product';
-    const price=card.querySelector('.product-price')?.textContent?.trim()||'';
-    const link=document.createElement('a');
-    link.className='buy-btn';
-    link.href='https://wa.me/923364277082?text='+encodeURIComponent('Hello SMART DIGITAL STORE, I want to order: '+productName+' ('+price+'). Please confirm availability and delivery.');
-    link.textContent='Order on WhatsApp';
-    if(disabledBuy) disabledBuy.replaceWith(link);
-    else card.querySelector('.product-actions')?.append(link);
+  const featured = document.getElementById('featured');
+  const originalGrid = document.getElementById('productGrid');
+  const cards = [...document.querySelectorAll('.product-card')];
+  const chips = [...document.querySelectorAll('.category-chip')];
+  const empty = document.getElementById('emptyState');
+  const groups = [
+    { key:'ebook', title:'eBooks & Guides', subtitle:'Practical reading for learning, growth and new ideas', match:c=>c.includes('ebook') },
+    { key:'template', title:'Templates & Planners', subtitle:'Ready-to-use planners, worksheets and printable tools', match:c=>c.includes('template') && !c.includes('business') },
+    { key:'business', title:'Business & Work Tools', subtitle:'Resources to plan, organize and grow your work', match:c=>c.includes('business') },
+    { key:'kids', title:'Kids Learning & Stories', subtitle:'Fun stories and learning activities for young learners', match:c=>c.includes('kids') },
+    { key:'wedding', title:'Wedding Collection', subtitle:'Helpful tools for invitations and wedding planning', match:c=>c.includes('wedding') },
+    { key:'course', title:'Courses & Skill Building', subtitle:'Resources for building useful digital skills', match:c=>c.includes('course') }
+  ];
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'store-search';
+  searchWrap.innerHTML = '<label for="storeSearch">Find what you need</label><input id="storeSearch" type="search" placeholder="Search eBooks, planners, kids, wedding, business…"><small>Search by product name or topic.</small>';
+  featured.querySelector('.section-title').after(searchWrap);
+  const sections = {};
+  groups.forEach(group => {
+    const section = document.createElement('section');
+    section.className = 'product-category-section';
+    section.dataset.group = group.key;
+    section.innerHTML = '<div class="section-title"><div><h2>'+group.title+'</h2><p>'+group.subtitle+'</p></div></div><div class="product-grid"></div>';
+    featured.insertBefore(section, empty);
+    sections[group.key] = section;
   });
-  const searchBox=document.createElement('input');
-  searchBox.type='search';
-  searchBox.placeholder='Search eBooks, planners, wedding, business…';
-  searchBox.setAttribute('aria-label','Search digital products');
-  searchBox.style.cssText='width:100%;max-width:420px;padding:12px 14px;border:1px solid #46627f;border-radius:24px;margin:0 0 16px;font:13px Arial';
-  document.querySelector('.featured-section .section-title')?.after(searchBox);
-  searchBox.addEventListener('input',applyFilter);
-
-  chips.forEach(chip=>chip.addEventListener('click',()=>{
-    activeFilter=chip.dataset.filter;
-    chips.forEach(item=>item.classList.toggle('selected',item===chip));
-    document.getElementById('featured').scrollIntoView({behavior:'smooth'});
+  cards.forEach(card => {
+    const tokens = (card.dataset.category || '').split(/\\s+/);
+    const group = groups.find(g => g.match(tokens)) || groups[0];
+    sections[group.key].querySelector('.product-grid').append(card);
+  });
+  const searchBox = document.getElementById('storeSearch');
+  let activeFilter = 'all';
+  function applyFilter() {
+    const term = searchBox.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card => {
+      const category = (card.dataset.category || '').toLowerCase();
+      const text = ((card.dataset.search || '')+' '+card.textContent).toLowerCase();
+      const matchesCategory = activeFilter === 'all' || category.split(/\\s+/).includes(activeFilter) || (activeFilter === 'template' && category.includes('template'));
+      const matchesSearch = !term || text.includes(term);
+      const visible = matchesCategory && matchesSearch;
+      card.style.display = visible ? '' : 'none';
+      if (visible) shown++;
+    });
+    Object.values(sections).forEach(section => {
+      section.style.display = [...section.querySelectorAll('.product-card')].some(card => card.style.display !== 'none') ? '' : 'none';
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  }
+  cards.forEach(card => {
+    const actions = card.querySelector('.product-actions');
+    if (!actions || actions.querySelector('.whatsapp-order')) return;
+    const name = card.querySelector('.product-name')?.textContent?.trim() || 'Digital product';
+    const price = card.querySelector('.product-price')?.textContent?.trim() || '';
+    const link = document.createElement('a');
+    link.className = 'buy-btn whatsapp-order';
+    link.href = 'https://wa.me/923364277082?text='+encodeURIComponent('Hello SMART DIGITAL STORE, I want to order: '+name+' ('+price+'). Please confirm availability and delivery.');
+    link.textContent = 'Order on WhatsApp';
+    actions.append(link);
+  });
+  searchBox.addEventListener('input', applyFilter);
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    activeFilter = chip.dataset.filter;
+    chips.forEach(item => item.classList.toggle('selected', item === chip));
     applyFilter();
+    featured.scrollIntoView({behavior:'smooth'});
   }));
+  applyFilter();
 </script>
 </body>
 </html>
