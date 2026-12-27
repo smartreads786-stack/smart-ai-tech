@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Use SMART AI TECH free AI tools: AI writer, translator, image prompt maker, CV builder, business plan maker and text summarizer.">
+<meta name="theme-color" content="#071326"><title>SMART AI Toolbox — SMART AI TECH</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#071326;--panel:#0c1c34;--panel2:#102944;--text:#f3f7ff;--muted:#9baec7;--blue:#3da9ff;--cyan:#63e3ff;--line:#254361}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#12385a 0%,var(--bg) 48%);color:var(--text);font-family:Arial,sans-serif}a{color:inherit;text-decoration:none}.top{display:flex;align-items:center;justify-content:space-between;padding:18px 6%;border-bottom:1px solid #1a3150;background:#071326ed;position:sticky;top:0}.brand{font-weight:800;letter-spacing:.5px}.brand b{color:var(--cyan)}.back{color:#8edfff;font-size:13px}.wrap{max-width:1120px;margin:auto;padding:54px 22px 80px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(34px,6vw,58px);margin:12px 0}.hero p{color:var(--muted);line-height:1.7;max-width:680px}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:32px 0}.tool{background:linear-gradient(145deg,#10243e,#0a192d);border:1px solid var(--line);border-radius:12px;padding:22px;text-align:left;color:var(--text);cursor:pointer;min-height:165px}.tool:hover,.tool.active{border-color:var(--cyan);transform:translateY(-2px)}.tool .ico{font-size:28px;color:var(--cyan)}.tool h2{font-size:17px;margin:12px 0 7px}.tool p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}.work{background:#0b1b30;border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:25px}.work h2{margin:0 0 8px}.work p{color:var(--muted);font-size:13px;line-height:1.6}.field{display:block;margin:17px 0 8px;color:#bcd1e8;font-size:12px;font-weight:700}.work textarea,.work input{width:100%;border:1px solid #294665;border-radius:8px;background:#071629;color:white;padding:14px;font:14px Arial;outline:none}.work textarea{min-height:150px;resize:vertical}.work textarea:focus,.work input:focus{border-color:var(--cyan)}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.primary,.copy{border:0;border-radius:8px;padding:13px 18px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,#1687ed,#42c8f4);color:#03152a}.copy{background:#173553;color:#c9eaff}.primary:disabled{opacity:.5}.status{font-size:12px;color:#90a8c3}.output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;background:#071629;border:1px solid #203d5c;border-radius:9px;padding:17px;margin-top:18px;min-height:70px;color:#e5f2ff;font-size:13px}.pricing{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:35px}.price{border:1px solid var(--line);background:#0d2038;border-radius:12px;padding:22px}.price h3{margin:0 0 8px}.amount{font-size:30px;font-weight:800;color:var(--cyan)}.price p{color:var(--muted);font-size:12px;line-height:1.6}.soon{font-size:10px;color:#ffd27a;letter-spacing:1px;font-weight:800}.note{font-size:11px;color:#839bb5;line-height:1.6;margin-top:22px}footer{border-top:1px solid #1a3150;padding:25px 6%;color:#8097b4;font-size:11px}@media(max-width:760px){.wrap{padding:38px 16px 60px}.tools{grid-template-columns:repeat(2,1fr);gap:10px}.tool{padding:16px;min-height:160px}.pricing{grid-template-columns:1fr}.work{padding:17px}}@media(max-width:390px){.tools{grid-template-columns:1fr}.tool{min-height:0}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./">SMART <b>AI TECH</b></a><a class="back" href="./">← Back to website</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">SMART AI TOOLBOX</div><h1>Make more with AI.</h1><p>Useful AI helpers for writing, translation, image ideas, CVs and business planning. Choose a tool, describe what you need and let SMART AI prepare a draft.</p></section>
+<section class="tools" aria-label="AI tools">
+<button class="tool" data-tool="writer"><span class="ico">✍</span><h2>AI Writer</h2><p>Articles, emails, captions, product descriptions and ideas.</p></button>
+<button class="tool" data-tool="translator"><span class="ico">文</span><h2>AI Translator</h2><p>Translate between Urdu, English and other languages.</p></button>
+<button class="tool" data-tool="image"><span class="ico">✧</span><h2>Image Prompt Maker</h2><p>Create detailed prompts for AI image generators.</p></button>
+<button class="tool" data-tool="cv"><span class="ico">▤</span><h2>CV / Resume Maker</h2><p>Prepare a clear, professional CV draft.</p></button>
+<button class="tool" data-tool="business"><span class="ico">▦</span><h2>Business Plan Maker</h2><p>Build a practical starter plan for your idea.</p></button>
+<button class="tool" data-tool="summary"><span class="ico">☷</span><h2>Text Summarizer</h2><p>Turn long notes or articles into clear key points.</p></button>
+</section>
+<section class="work" id="workspace">
+<div class="eyebrow">YOUR SELECTED TOOL</div><h2 id="toolTitle">Choose a tool above</h2><p id="toolDescription">Select one of the AI tools to get started.</p>
+<label class="field" for="toolInput">What should SMART AI work on?</label><textarea id="toolInput" maxlength="6000" placeholder="Write your topic, instructions or paste your text here..."></textarea>
+<label class="field" for="extraInput">Extra details (optional)</label><input id="extraInput" maxlength="500" placeholder="e.g. language, tone, audience, job title or budget">
+<div class="actions"><button class="primary" id="generate" disabled>Generate with SMART AI →</button><button class="copy" id="copy" disabled>Copy result</button><span class="status" id="status" aria-live="polite">Choose a tool to begin.</span></div>
+<div class="output" id="output" aria-live="polite">Your AI result will appear here.</div>
+</section>
+<section class="pricing" aria-label="Plans and pricing">
+<div class="price"><h3>Free Plan</h3><div class="amount">Rs. 0</div><p>Access to the available AI tools. Actual use depends on the AI service availability and its usage limits.</p><strong>Available to try</strong></div>
+<div class="price"><h3>SMART AI Pro</h3><div class="amount">Rs. 499 <small style="font-size:12px">/ month</small></div><p>Planned premium plan with higher usage and extra features. Price is a proposed launch price; paid access is not yet enabled.</p><div class="soon">COMING SOON — NO PAYMENT TAKEN</div></div>
+</section>
+<p class="note">AI responses can contain mistakes. Review important information before using it. Do not enter passwords, OTPs, private identity details or confidential documents. Image Prompt Maker writes prompts; it does not create the image itself. Pro subscriptions and online payments are not active yet.</p>
+</main>
+<footer>© 2026 SMART AI TECH · Learn, create and work smarter.</footer>
+<script src="assets/ai-tools.js"></script>
+</body></html>
