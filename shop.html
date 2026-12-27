@@ -238,36 +238,15 @@
   function applyFilter(){
     let shown=0;
     cards.forEach(card=>{
-      const category=card.dataset.category.split(' ');
-      const query=(searchBox.value||'').trim().toLowerCase();
-      const matchesCategory=activeFilter==='all'||category.includes(activeFilter);
-      const matchesQuery=!query||card.dataset.search.includes(query)||card.textContent.toLowerCase().includes(query);
-      card.hidden=!(matchesCategory&&matchesQuery);
-      if(!card.hidden)shown++;
-    });
-    empty.style.display=shown?'none':'block';
-  }
-
-  cards.forEach(card=>{
-    const oldButtons=[...card.querySelectorAll('button.buy-btn[disabled]')];
-    oldButtons.forEach(old=>{
-      const productName=card.querySelector('.product-name')?.textContent?.trim()||'Digital product';
-      const price=card.querySelector('.product-price')?.textContent?.trim()||'';
-      const link=document.createElement('a');
-      link.className='buy-btn';
-      link.href='https://wa.me/923364277082?text='+encodeURIComponent('Hello SMART DIGITAL STORE, I want to order: '+productName+' ('+price+'). Please confirm availability and delivery.');
-      link.textContent='Order on WhatsApp';
-      old.replaceWith(link);
-    });
-    {
-      const productName=card.querySelector('.product-name')?.textContent?.trim()||'Digital product';
-      const price=card.querySelector('.product-price')?.textContent?.trim()||'';
-      const link=document.createElement('a');
-      link.className='buy-btn';
-      link.href='https://wa.me/923364277082?text='+encodeURIComponent('Hello SMART DIGITAL STORE, I want to order: '+productName+' ('+price+'). Please confirm availability and delivery.');
-      link.textContent='Order on WhatsApp';
-      card.querySelector('.product-actions')?.append(link);
-    }
+    const disabledBuy=card.querySelector('button.buy-btn[disabled]');
+    const productName=card.querySelector('.product-name')?.textContent?.trim()||'Digital product';
+    const price=card.querySelector('.product-price')?.textContent?.trim()||'';
+    const link=document.createElement('a');
+    link.className='buy-btn';
+    link.href='https://wa.me/923364277082?text='+encodeURIComponent('Hello SMART DIGITAL STORE, I want to order: '+productName+' ('+price+'). Please confirm availability and delivery.');
+    link.textContent='Order on WhatsApp';
+    if(disabledBuy) disabledBuy.replaceWith(link);
+    else card.querySelector('.product-actions')?.append(link);
   });
   const searchBox=document.createElement('input');
   searchBox.type='search';
