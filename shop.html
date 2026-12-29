@@ -195,7 +195,7 @@
 
 <article class="product-card" data-category="template business bundle" data-search="small business starter pack business plan sales register expenses"><div class="cover-area"><div class="book-cover cover-gold"><small>SMART DIGITAL STORE</small><strong>SMALL BIZ<br>STARTER PACK</strong><i>↗</i><small>4 WORKSHEETS</small></div></div><h3 class="product-name">Small Business Starter Pack</h3><div class="product-sub">Business plan, sales register, expense tracker and weekly checklist</div><div class="product-price">Rs. 399</div><div class="product-actions"><a class="details-btn" href="templates/business-starter-pack.html">Preview pack</a><a class="buy-btn" href="templates/business-starter-pack.html">View / Print</a></div><div class="product-extras"><span>✓ Printable</span><span>4 worksheets</span></div></article>
 <article class="product-card" data-category="template bundle" data-search="monthly budget savings planner expenses finance"><div class="cover-area"><div class="book-cover cover-green"><small>SMART DIGITAL STORE</small><strong>MONTHLY<br>BUDGET<br>PLANNER</strong><i>₨</i><small>SAVE SMARTER</small></div></div><h3 class="product-name">Monthly Budget & Savings Planner</h3><div class="product-sub">Income overview, expense plan and weekly savings tracker</div><div class="product-price">Rs. 249</div><div class="product-actions"><a class="details-btn" href="templates/monthly-budget-planner.html">Preview planner</a><a class="buy-btn" href="templates/monthly-budget-planner.html">View / Print</a></div><div class="product-extras"><span>✓ Printable</span><span>3 sections</span></div></article>
-<article class="product-card" data-category="template business bundle" data-search="social media content calendar instagram facebook pinterest 30 day"><div class="cover-area"><div class="book-cover cover-purple"><small>SMART DIGITAL STORE</small><strong>30-DAY<br>CONTENT<br>PLANNER</strong><i>▦</i><small>POST WITH PURPOSE</small></div></div><h3 class="product-name">30-Day Social Media Planner</h3><div class="product-sub">Monthly strategy, 30-day content calendar and post checklist</div><div class="product-price">Rs. 299</div><div class="product-actions"><a class="details-btn" href="templates/social-media-content-planner.html">Preview planner</a><a class="buy-btn" href="templates/social-media-content-planner.html">View / Print</a></div><div class="product-extras"><span>✓ Printable</span><span>30-day calendar</span></div></article>
+<article class="product-card" data-category="template business bundle" data-search="social media content calendar instagram facebook pinterest 30 day"><div class="cover-area"><div class="book-cover cover-purple"><small>SMART DIGITAL STORE</small><strong>30-DAY<br>CONTENT<br>PLANNER</strong><i>▦</i><small>POST WITH PURPOSE</small></div></div><h3 class="product-name">Social Media Content Planner</h3><div class="product-sub">Monthly strategy, 30-day content calendar and post checklist</div><div class="product-price">Rs. 299</div><div class="product-actions"><a class="details-btn" href="templates/social-media-content-planner.html">Preview planner</a><a class="buy-btn" href="templates/social-media-content-planner.html">View / Print</a></div><div class="product-extras"><span>✓ Printable</span><span>30-day calendar</span></div></article>
 <article class="product-card" data-category="template wedding bundle" data-search="wedding invitation card event details rsvp invite"><div class="cover-area"><div class="book-cover cover-sun"><small>SMART DIGITAL STORE</small><strong>WEDDING<br>INVITATION<br>KIT</strong><i>♡</i><small>INVITE WITH LOVE</small></div></div><h3 class="product-name">Wedding Invitation Kit</h3><div class="product-sub">Fill-in invitation layout and event details checklist</div><div class="product-price">Rs. 199</div><div class="product-actions"><a class="details-btn" href="templates/wedding-invitation-kit.html">Preview invitation</a><a class="buy-btn" href="templates/wedding-invitation-kit.html">View / Print</a></div><div class="product-extras"><span>✓ Printable</span><span>2 pages</span></div></article>
 
     <p class="empty-state" id="emptyState">No products match this category or search.</p>
@@ -292,10 +292,13 @@
     featured.insertBefore(section, empty);
     sections[group.key] = section;
   });
-  cards.forEach(card => {
+  cards.forEach((card, index) => {
+    card.dataset.originalIndex = String(index);
     const tokens = (card.dataset.category || '').split(/\\s+/);
-    const group = groups.find(g => g.match(tokens)) || groups[0];
-    sections[group.key].querySelector('.product-grid').append(card);
+    // Put mixed-category products in their most relevant collection first.
+    const priority = ['kids','wedding','course','business','template','ebook'];
+    const key = priority.find(item => tokens.includes(item)) || 'ebook';
+    sections[key].querySelector('.product-grid').append(card);
   });
   const searchBox = document.getElementById('storeSearch');
   const sortBox = document.getElementById('sortProducts');
@@ -322,15 +325,18 @@
       const grid = section.querySelector('.product-grid');
       const visibleCards = [...grid.querySelectorAll('.product-card')].filter(card => card.style.display !== 'none');
       const priceOf = card => Number((card.querySelector('.product-price')?.textContent || '').replace(/[^0-9.]/g, '')) || 0;
-      if (sortBox.value === 'low') visibleCards.sort((a,b) => priceOf(a)-priceOf(b));
-      if (sortBox.value === 'high') visibleCards.sort((a,b) => priceOf(b)-priceOf(a));
-      if (sortBox.value === 'az') visibleCards.sort((a,b) => a.querySelector('.product-name').textContent.localeCompare(b.querySelector('.product-name').textContent));
-      if (sortBox.value !== 'featured') visibleCards.forEach(card => grid.append(card));
+      if (sortBox.value === 'low') visibleCards.sort((a,b) => priceOf(a)-priceOf(b) || Number(a.dataset.originalIndex)-Number(b.dataset.originalIndex));
+      else if (sortBox.value === 'high') visibleCards.sort((a,b) => priceOf(b)-priceOf(a) || Number(a.dataset.originalIndex)-Number(b.dataset.originalIndex));
+      else if (sortBox.value === 'az') visibleCards.sort((a,b) => a.querySelector('.product-name').textContent.localeCompare(b.querySelector('.product-name').textContent));
+      else visibleCards.sort((a,b) => Number(a.dataset.originalIndex)-Number(b.dataset.originalIndex));
+      visibleCards.forEach(card => grid.append(card));
     });
   }
   cards.forEach(card => {
     const actions = card.querySelector('.product-actions');
     if (!actions || actions.querySelector('.whatsapp-order')) return;
+    // Do not expose an order link for products explicitly marked Buy Soon.
+    if (actions.querySelector('button[disabled]') || actions.querySelector('a.details-btn[href="#store-info"]')) return;
     const name = card.querySelector('.product-name')?.textContent?.trim() || 'Digital product';
     const price = card.querySelector('.product-price')?.textContent?.trim() || '';
     const link = document.createElement('a');
